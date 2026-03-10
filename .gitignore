@@ -1,0 +1,17 @@
+# Build
+build/
+.gradle/
+.kotlin/
+
+# IDE
+.idea/
+
+# Claude Code
+.claude/
+
+# Logs
+*.log
+
+# OS
+nul
+Thumbs.db
