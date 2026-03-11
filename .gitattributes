@@ -1,0 +1,10 @@
+# Force LF for shell scripts (needed for Linux deployment)
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Force CRLF for Windows scripts
+*.bat text eol=crlf
+
+# Gradle properties must be LF for cross-platform compatibility
+gradle.properties text eol=lf
+gradle/wrapper/gradle-wrapper.properties text eol=lf
