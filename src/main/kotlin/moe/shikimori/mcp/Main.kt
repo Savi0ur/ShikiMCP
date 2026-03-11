@@ -14,16 +14,20 @@ import io.modelcontextprotocol.kotlin.sdk.server.StreamableHttpServerTransport
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import io.modelcontextprotocol.kotlin.sdk.types.McpJson
 import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
+import io.ktor.server.application.ApplicationStopped
 import moe.shikimori.mcp.tools.registerAnimeTools
 import moe.shikimori.mcp.tools.registerCharacterTools
+import moe.shikimori.mcp.tools.registerTrackerTools
+import moe.shikimori.mcp.tracker.AnimeTrackerScheduler
 
 fun main() {
     val client = ShikimoriClient()
+    val scheduler = AnimeTrackerScheduler(client)
 
     val mcpServer = Server(
         serverInfo = Implementation(
             name = "shikimori-mcp",
-            version = "1.0.0",
+            version = "1.1.0",
         ),
         options = ServerOptions(
             capabilities = ServerCapabilities(
@@ -34,8 +38,17 @@ fun main() {
 
     registerAnimeTools(mcpServer, client)
     registerCharacterTools(mcpServer, client)
+    registerTrackerTools(mcpServer, scheduler)
+
+    scheduler.start()
 
     embeddedServer(Netty, host = "0.0.0.0", port = 3000) {
+        @Suppress("DEPRECATION")
+        environment.monitor.subscribe(ApplicationStopped) {
+            scheduler.stop()
+            client.close()
+        }
+
         install(SSE)
         install(ContentNegotiation) {
             json(McpJson)
