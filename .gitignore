@@ -9,6 +9,9 @@ build/
 # Claude Code
 .claude/
 
+# Runtime data
+data/
+
 # Logs
 *.log
 

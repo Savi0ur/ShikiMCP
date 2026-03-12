@@ -5,6 +5,10 @@ import io.ktor.server.application.install
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respondFile
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import io.ktor.server.sse.SSE
@@ -18,6 +22,7 @@ import io.ktor.server.application.ApplicationStopped
 import moe.shikimori.mcp.tools.registerAnimeTools
 import moe.shikimori.mcp.tools.registerCharacterTools
 import moe.shikimori.mcp.tools.registerTrackerTools
+import moe.shikimori.mcp.tools.registerPipelineTools
 import moe.shikimori.mcp.tracker.AnimeTrackerScheduler
 
 fun main() {
@@ -39,6 +44,7 @@ fun main() {
     registerAnimeTools(mcpServer, client)
     registerCharacterTools(mcpServer, client)
     registerTrackerTools(mcpServer, scheduler)
+    registerPipelineTools(mcpServer, client)
 
     scheduler.start()
 
@@ -54,6 +60,17 @@ fun main() {
             json(McpJson)
         }
         routing {
+            get("/data/{path...}") {
+                val path = call.parameters.getAll("path")?.joinToString("/") ?: ""
+                val safePath = path.replace("..", "").replace("\\", "/")
+                val file = java.io.File("data", safePath)
+                if (file.exists() && file.isFile && file.canonicalPath.startsWith(java.io.File("data").canonicalPath)) {
+                    call.respondFile(file)
+                } else {
+                    call.respondText("Not found", status = HttpStatusCode.NotFound)
+                }
+            }
+
             post("/mcp") {
                 val config = StreamableHttpServerTransport.Configuration(
                     enableJsonResponse = true,

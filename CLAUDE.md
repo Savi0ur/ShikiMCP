@@ -40,3 +40,4 @@ src/main/kotlin/moe/shikimori/mcp/
 - `sessionIdGenerator` установлен в `null` (stateless режим)
 
 http://localhost:3000/mcp
+https://wine-piconite20485.my-vm.work/mcp
