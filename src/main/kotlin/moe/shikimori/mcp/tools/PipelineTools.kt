@@ -128,9 +128,9 @@ fun registerPipelineTools(server: Server, client: ShikimoriClient) {
             }
 
             val urlPath = if (subfolder != null) {
-                "/data/${sanitizeFilename(subfolder)}/$safeName"
+                "/mcp-files/${sanitizeFilename(subfolder)}/$safeName"
             } else {
-                "/data/$safeName"
+                "/mcp-files/$safeName"
             }
 
             CallToolResult(
@@ -168,6 +168,7 @@ private fun formatAnime(obj: JsonObject, format: String): String {
     val rating = obj.str("rating")
     val descriptionRaw = obj.str("description") ?: obj.str("description_html")
     val description = descriptionRaw?.let { stripBbcode(it) }
+    val animeUrl = obj.str("url")?.let { "https://shikimori.one$it" }
 
     val genres = obj["genres"]?.jsonArray?.mapNotNull {
         it.jsonObject.str("name") ?: it.jsonObject.str("russian")
@@ -193,10 +194,12 @@ private fun formatAnime(obj: JsonObject, format: String): String {
             if (score != null) append(", score $score")
             if (genres.isNotEmpty()) append(". Genres: ${genres.joinToString(", ")}")
             if (description != null) append(". $description")
+            if (animeUrl != null) append(" | $animeUrl")
         }
 
         "bullet" -> buildString {
             appendLine("- **Title:** $title")
+            if (animeUrl != null) appendLine("- **Link:** $animeUrl")
             if (kind != null) appendLine("- **Type:** $kind")
             appendLine("- **Episodes:** $episodesStr")
             if (score != null) appendLine("- **Score:** $score")
@@ -210,6 +213,7 @@ private fun formatAnime(obj: JsonObject, format: String): String {
 
         else -> buildString { // "detailed"
             appendLine("# $title")
+            if (animeUrl != null) appendLine("**Shikimori:** $animeUrl")
             appendLine()
             val meta = listOfNotNull(
                 kind?.let { "**Type:** $it" },

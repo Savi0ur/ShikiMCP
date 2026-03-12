@@ -60,7 +60,7 @@ fun main() {
             json(McpJson)
         }
         routing {
-            get("/data/{path...}") {
+            get("/mcp-files/{path...}") {
                 val path = call.parameters.getAll("path")?.joinToString("/") ?: ""
                 val safePath = path.replace("..", "").replace("\\", "/")
                 val file = java.io.File("data", safePath)
